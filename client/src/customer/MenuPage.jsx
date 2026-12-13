@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useSocket } from '../lib/socket';
 import { useT } from '../lib/i18n';
-import { billName, rupee, itemCount } from '../lib/format';
+import { billName, guestCancelled, rupee, itemCount } from '../lib/format';
 import { DietMark, Icon, Spice, Spinner, Switch, toast } from '../components/ui';
 import { brandVars } from '../lib/brand';
 // import LangSwitch from '../components/LangSwitch';  // language switch hidden for now
@@ -229,7 +229,7 @@ export default function MenuPage({ webSlug }) {
           ) : table.session ? (
             <><Icon name="receipt" size={18} /><span><b>{t('c.yourTable')}</b> · {t('common.orders', { n: table.orders.length })} · {rupee(table.bill?.total)}</span></>
           ) : (
-            <><Icon name="receipt" size={18} /><span><b>{t('common.orderNo', { n: table.orders.at(-1).orderNo })}</b> · {t('status.rejected.title')}</span></>
+            <><Icon name="receipt" size={18} /><span><b>{t('common.orderNo', { n: table.orders.at(-1).orderNo })}</b> · {t(guestCancelled(table.orders.at(-1)) ? 'c.cancelledTitle' : 'status.rejected.title')}</span></>
           )}
           <span className="live-cta">{t(live || !table.session ? 'c.track' : 'c.viewBill')}<Icon name="right" size={16} /></span>
         </button>

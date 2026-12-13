@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { DietMark, Icon, Sheet, Spinner, toast } from '../components/ui';
 import { useT } from '../lib/i18n';
-import { clock, rupee } from '../lib/format';
+import { CANCEL_BY_GUEST, CANCEL_ASKED, clock, rupee } from '../lib/format';
 
 // Same two staff steps as the kitchen board: accepted (cooking), then served. 'ready' is legacy.
-// Must match the reason the server writes in POST /public/orders/:id/cancel.
-const BY_CUSTOMER = 'Cancelled by customer';
 const STEP_OF = { placed: 0, preparing: 1, ready: 1, served: 2, rejected: -1 };
 const STEPS = [
   { key: 'step.sent', icon: 'check' },
@@ -208,10 +206,12 @@ export function OrdersSheet({ open, onClose, state, restaurant, onRequestBill, o
           <article key={o._id} className={`order-card is-${o.status}`}>
             <header>
               <div><b>{t('common.orderNo', { n: o.orderNo })}</b><span>{clock(o.createdAt)}{o.customerName ? ` · ${o.customerName}` : ''}</span></div>
-              <span className="order-status">{o.rejectReason === BY_CUSTOMER ? t('c.cancelledTitle') : t(`status.${o.status}.title`)}</span>
+              <span className="order-status">{o.status === 'rejected' && [CANCEL_BY_GUEST, CANCEL_ASKED].includes(o.rejectReason) ? t('c.cancelledTitle') : t(`status.${o.status}.title`)}</span>
             </header>
-            {o.status === 'rejected' && o.rejectReason === BY_CUSTOMER ? (
+            {o.status === 'rejected' && o.rejectReason === CANCEL_BY_GUEST ? (
               <p className="order-reject">{t('c.cancelledMsg')}</p>
+            ) : o.status === 'rejected' && o.rejectReason === CANCEL_ASKED ? (
+              <p className="order-reject">{t('c.cancelledAskMsg')}</p>
             ) : o.status === 'rejected' ? (
               <p className="order-reject">
                 {t('c.rejectedMsg')}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useSocket } from '../lib/socket';
 import { useT } from '../lib/i18n';
-import { billName, clock, minutesSince, useNow } from '../lib/format';
+import { CANCEL_ASKED, billName, clock, minutesSince, useNow } from '../lib/format';
 import { DietMark, Icon, Spinner, toast } from '../components/ui';
 import { useKotPrinter } from './Kot';
 import OrderPad from './OrderPad';
@@ -19,6 +19,10 @@ const LIMITS = { placed: [3, 6], preparing: [15, 25], ready: [15, 25] };
 // A long ticket shows this many dishes, then "+N more".
 const SHORT = 5;
 const REJECT_REASONS = ['rr.finished', 'rr.closing', 'rr.duplicate', 'rr.cancelled'];
+// Already cooking: usually the guest changed their mind, so that reason comes first.
+const CANCEL_REASONS = ['rr.cancelled', 'rr.finished', 'rr.duplicate'];
+// "Customer cancelled" is saved as a fixed text so the guest's phone shows "Cancelled as you asked".
+const reasonText = (t, r) => (r === 'rr.cancelled' ? CANCEL_ASKED : t(r));
 const EMPTY_ICON = { placed: 'bell', preparing: 'flame' };
 const REQUEST_ICON ={ waiter: 'concierge', water: 'water', bill: 'receipt' };
 
@@ -167,11 +171,13 @@ function Ticket({ order, now, fresh, onMove, onPrint }) {
 
       {rejecting ? (
         <div className="reject-box">
-          <p>{t('tk.rejectWhy')}</p>
+          <p>{t(order.status === 'placed' ? 'tk.rejectWhy' : 'tk.cancelWhy')}</p>
           <div className="reject-reasons">
-            {REJECT_REASONS.map((r) => <button key={r} onClick={() => onMove(order, 'rejected', t(r))}>{t(r)}</button>)}
+            {(order.status === 'placed' ? REJECT_REASONS : CANCEL_REASONS).map((r) => (
+              <button key={r} onClick={() => onMove(order, 'rejected', reasonText(t, r))}>{t(r)}</button>
+            ))}
           </div>
-          <button className="link-btn" onClick={() => setRejecting(false)}>{t('common.cancel')}</button>
+          <button className="link-btn" onClick={() => setRejecting(false)}>{t(order.status === 'placed' ? 'common.cancel' : 'tk.keepCooking')}</button>
         </div>
       ) : (
         <footer className="ticket-actions">
@@ -182,7 +188,10 @@ function Ticket({ order, now, fresh, onMove, onPrint }) {
             </>
           )}
           {['preparing', 'ready'].includes(order.status) && (
-            <button className="btn btn-sm btn-veg wide" onClick={() => onMove(order, 'served')}><Icon name="check" size={16} />{t('tk.served')}</button>
+            <>
+              <button className="btn btn-sm btn-ghost-dark" onClick={() => setRejecting(true)}>{t('tk.cancel')}</button>
+              <button className="btn btn-sm btn-veg wide" onClick={() => onMove(order, 'served')}><Icon name="check" size={16} />{t('tk.served')}</button>
+            </>
           )}
         </footer>
       )}

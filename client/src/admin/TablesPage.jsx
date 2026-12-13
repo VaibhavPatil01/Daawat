@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { computeBill } from '../lib/bill';
 import { useSocket } from '../lib/socket';
 import { useT } from '../lib/i18n';
-import { ago, billName, clock, minutesSince, rupee, useNow } from '../lib/format';
+import { CANCEL_ASKED, ago, billName, clock, minutesSince, rupee, useNow } from '../lib/format';
 import { DietMark, Icon, Sheet, Spinner, toast } from '../components/ui';
 import { useKotPrinter } from './Kot';
 import OrderPad from './OrderPad';
@@ -239,7 +239,7 @@ function BillDrawer({ table, session, tables, restaurant, isOwner, onBack, onClo
   async function cancelOrder(order) {
     if (!confirm(t('tp.cancelConfirm', { n: order.orderNo }))) return;
     try {
-      await api(`/orders/${order._id}/status`, { method: 'PATCH', body: { status: 'rejected', reason: t('rr.cancelled') } });
+      await api(`/orders/${order._id}/status`, { method: 'PATCH', body: { status: 'rejected', reason: CANCEL_ASKED } });
       load();
     } catch (e) { toast(e.message, 'error'); }
   }

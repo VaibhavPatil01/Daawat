@@ -29,4 +29,10 @@ export function useNow(ms = 30_000) {
 
 // A bill's name on screens and KOTs: the first bill on a table is just the table ("3"),
 // more bills on the same table get their letter ("3-B"). Same rule as the server's billLabel.
+// Reasons that mean the guest cancelled (not the kitchen refusing). The first must match
+// POST /public/orders/:id/cancel on the server; staff send the second when the guest asks them.
+export const CANCEL_BY_GUEST = 'Cancelled by customer';
+export const CANCEL_ASKED = 'Customer cancelled';
+export const guestCancelled = (o) => o.status === 'rejected' && [CANCEL_BY_GUEST, CANCEL_ASKED].includes(o.rejectReason);
+
 export const billName = (label, letter) => (letter && letter !== 'A' ? `${label}-${letter}` : label);
