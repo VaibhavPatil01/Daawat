@@ -116,7 +116,10 @@ img { max-width: 100%; display: block; }
 .toast-soon svg { color: var(--haldi); } /* "coming soon" notes: a clock, not a tick */
 
 /* ---------- Spinner ---------- */
-.spinner { display: flex; gap: 6px; justify-content: center; padding: 40px; }
+.spinner { display: flex; gap: 6px; justify-content: center; align-items: center; padding: 40px; }
+/* a whole page loading: middle of the screen. Inside a drawer or sheet: middle of the free space. */
+.spinner.page { position: fixed; inset: 0; padding: 0; pointer-events: none; }
+.sheet > .spinner { flex: 1; min-height: 200px; }
 .spinner span { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); animation: bob 0.9s var(--ease) infinite; }
 .spinner span:nth-child(2) { animation-delay: 0.12s; background: var(--haldi); }
 .spinner span:nth-child(3) { animation-delay: 0.24s; background: var(--veg); }

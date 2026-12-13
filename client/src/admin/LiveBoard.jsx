@@ -78,7 +78,7 @@ export default function LiveBoard() {
 
   const goFullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 
-  if (!orders) return <Spinner />;
+  if (!orders) return <Spinner page />;
   return (
     <div className="page board-page">
       <div className="page-head">

@@ -41,7 +41,7 @@ export default function TablesPage() {
     else setOpen(x._id, x.sessions.length === 1 ? x.sessions[0]._id : null);
   };
 
-  if (!tables) return <Spinner />;
+  if (!tables) return <Spinner page />;
   // One grid of all tables (no area sections for now).
   const visible = tables.filter((x) => filter === 'all' || (filter === 'busy' ? x.sessions.length : !x.sessions.length));
 

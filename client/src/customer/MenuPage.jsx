@@ -183,7 +183,7 @@ export default function MenuPage({ webSlug }) {
   }
 
   if (error) return <ErrorScreen message={error} onRetry={loadMenu} />;
-  if (!menu) return <div className="cust"><Spinner /></div>;
+  if (!menu) return <div className="cust"><Spinner page /></div>;
 
   const { restaurant } = menu;
   const live = [...table.orders].reverse().find((o) => !['served', 'rejected'].includes(o.status));
@@ -391,10 +391,14 @@ function Dish({ item, qty, onAdd, onDec, canOrder }) {
 
 function Celebrate({ order, onDone }) {
   const { t } = useT();
+  // Keep the latest onDone in a ref: the parent passes a new function on every render (socket
+  // updates etc.), and restarting the timer each time kept this screen up for too long.
+  const done = useRef(onDone);
+  done.current = onDone;
   useEffect(() => {
-    const timer = setTimeout(onDone, 2800);
+    const timer = setTimeout(() => done.current(), 1800);
     return () => clearTimeout(timer);
-  }, [onDone]);
+  }, []);
   return (
     <div className="celebrate" onClick={onDone} role="status">
       <div className="celebrate-art" aria-hidden="true">

@@ -13,7 +13,7 @@ import { useSite } from './site/useSite';
 function OrderNow() {
   const { site, failed } = useSite();
   if (failed) return <Navigate to="/" replace />;
-  return site ? <MenuPage webSlug={site.restaurant.slug} /> : <Spinner />;
+  return site ? <MenuPage webSlug={site.restaurant.slug} /> : <Spinner page />;
 }
 
 // Customers only download the menu; the staff app loads separately.
@@ -33,7 +33,7 @@ createRoot(document.getElementById('root')).render(
     <LanguageProvider>
     <SessionProvider>
       <BrowserRouter>
-        <Suspense fallback={<Spinner />}>
+        <Suspense fallback={<Spinner page />}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/menu" element={<MenuSite />} />

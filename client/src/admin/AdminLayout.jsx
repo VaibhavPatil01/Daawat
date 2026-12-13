@@ -71,7 +71,7 @@ export default function AdminLayout() {
     'restaurant:updated': setRestaurant,
   }, [user?._id]);
 
-  if (loading) return <div className="admin"><Spinner /></div>;
+  if (loading) return <div className="admin"><Spinner page /></div>;
   if (!user) return <Navigate to="/admin/login" replace />;
 
   const isOwner = user.role === 'owner' || user.role === 'superowner';

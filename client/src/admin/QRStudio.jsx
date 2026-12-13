@@ -110,7 +110,7 @@ export default function QRStudio() {
     } catch (e) { toast(e.message, 'error'); }
   }
 
-  if (!tables) return <Spinner />;
+  if (!tables) return <Spinner page />;
 
   return (
     <div className="page">

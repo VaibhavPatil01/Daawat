@@ -47,7 +47,7 @@ export default function MenuManager() {
     }
   }
 
-  if (!menu) return <Spinner />;
+  if (!menu) return <Spinner page />;
   const soldOut = menu.items.filter((i) => !i.isAvailable).length;
   // filtered dishes, grouped by category in menu order
   const groups = menu.categories.map((c) => [c, items.filter((i) => i.category === c._id)]).filter(([, list]) => list.length);

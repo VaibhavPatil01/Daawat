@@ -156,7 +156,8 @@ export function Toaster() {
   );
 }
 
-export function Spinner() {
+// page: the whole screen is loading, so the dots sit in the middle of the screen.
+export function Spinner({ page = false }) {
   const { t } = useT();
-  return <div className="spinner" role="status" aria-label={t('common.loading')}><span /><span /><span /></div>;
+  return <div className={`spinner ${page ? 'page' : ''}`} role="status" aria-label={t('common.loading')}><span /><span /><span /></div>;
 }

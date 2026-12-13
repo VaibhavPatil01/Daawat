@@ -84,7 +84,7 @@ export default function Reports() {
         {preset !== 'custom' && <span className="rp-period">{periodText(period.from, period.to)}</span>}
       </div>
 
-      {error && !ready ? <p className="rp-empty">{t('rp.loadFail')}</p> : !ready ? <Spinner /> : (
+      {error && !ready ? <p className="rp-empty">{t('rp.loadFail')}</p> : !ready ? <Spinner page /> : (
         <>
           {ready.openTables > 0 && period.to === today && (
             <p className="rp-live"><i />{t(ready.openTables === 1 ? 'rp.live_one' : 'rp.live', { amt: rupee(ready.running), n: ready.openTables })}</p>
