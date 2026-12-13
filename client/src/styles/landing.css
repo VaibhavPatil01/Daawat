@@ -1,0 +1,515 @@
+/* =============== Daawat public website: cream paper, mustard accents, cocoa footer =============== */
+.site { isolation: isolate; min-height: 100dvh; background: var(--paper); color: var(--ink); overflow-x: clip; } /* clip, not hidden: hidden would stop the sticky top bar from sticking */
+.site h1, .site h2, .site h3 { font-family: var(--f-display); font-variation-settings: 'SOFT' 50; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+/* an eyebrow with an icon (chef's hat) puts it in front of the text */
+.s-eyebrow:has(svg) { display: flex; align-items: center; gap: 8px; }
+.s-eyebrow { margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--brand-text); }
+
+/* ---------- Nav ---------- */
+.s-nav {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: flex-start; gap: 24px;
+  /* full screen width, so the slim bar's background and line reach both edges; the side padding keeps
+     the logo and links lined up with the 1264px page content below */
+  --nav-x: max(24px, (100% - 1216px) / 2);
+  padding: 16px var(--nav-x) 0;
+  background: transparent; transition: padding .3s var(--ease), background .3s;
+}
+/* Top of the page: a large logo on the left, the links stay up on the logo's top line. */
+.s-logo { width: 180px; color: var(--cocoa); transition: width .3s var(--ease); }
+.s-links { display: flex; gap: 32px; margin: 12px 0 0 auto; transition: margin .3s var(--ease); }
+/* After scrolling: a slim bar */
+.s-nav.scrolled { align-items: center; padding: 8px var(--nav-x); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px); }
+.s-nav.scrolled .s-logo { width: 120px; }
+.s-nav.scrolled .s-links { margin-top: 0; }
+.s-nav.scrolled::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rule); }
+.s-links a { font-weight: 600; font-size: 15px; color: var(--ink-2); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+.s-links a:hover { color: var(--ink); border-color: var(--haldi); }
+.s-burger, .s-drawer, .s-drawer-bg { display: none; }
+/* Buttons after the links (a little extra space sets them apart): Login (outline) then Order Now (filled haldi).
+   margin-top 7px lines their middle up with the link text while the bar is tall. */
+.s-actions { display: flex; align-items: center; gap: 10px; margin-top: 7px; margin-left: 8px; transition: margin .3s var(--ease); }
+.s-nav.scrolled .s-actions { margin-top: 0; }
+.s-login, .s-order-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 42px; border-radius: 999px;
+  font: 600 15px var(--f-ui); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background .2s, color .2s, box-shadow .2s, transform .2s var(--ease);
+}
+.s-login { padding: 0 18px 0 15px; border: 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 35%, transparent); }
+.s-login:hover { background: color-mix(in srgb, var(--haldi) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.s-login svg { color: var(--haldi-deep); }
+.s-order-btn { padding: 0 22px; font-weight: 700; background: var(--haldi); color: var(--cocoa-deep); box-shadow: 0 8px 18px -12px rgba(150, 90, 10, .7); }
+.s-order-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -12px rgba(150, 90, 10, .8); }
+.s-login:focus-visible, .s-order-btn:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
+
+/* ---------- Hero: text on the left, framed photo on the right ---------- */
+.s-hero {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 505px); gap: 56px; align-items: center;
+  max-width: 1264px; margin: 0 auto; padding: 10px 24px 80px;
+}
+.s-hero h1 { margin: 0; font-weight: 650; font-size: clamp(42px, 5.6vw, 76px); line-height: 1.04; letter-spacing: -0.02em; font-variation-settings: 'SOFT' 100, 'opsz' 144; }
+.s-hero h1 em { position: relative; font-style: normal; color: var(--haldi-deep); }
+/* Hand-drawn haldi brush stroke under "Daawat" (it stops before the full stop) */
+.s-hero h1 em::after {
+  content: ''; position: absolute; z-index: -1; left: 1%; width: 90%; bottom: -0.04em; height: 0.22em;
+  background: linear-gradient(90deg, var(--haldi-deep), var(--haldi)); opacity: .85;
+  -webkit-mask: url(/images/swoosh.svg) center / 100% 100% no-repeat; mask: url(/images/swoosh.svg) center / 100% 100% no-repeat;
+}
+.s-hero h1 span, .s-hero h1 em { white-space: nowrap; } /* always exactly 2 lines */
+.s-sub { margin: 22px 0 30px; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
+.s-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.s-ctas .btn { height: 54px; padding: 0 32px; border-radius: 999px; } /* pill buttons */
+.s-ctas .btn-ghost { color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+/* Feature strip under the buttons: round icon + two-line label, thin dividers between items */
+.s-badges { display: flex; margin: 38px 0 0; padding: 0; list-style: none; }
+.s-badges li {
+  display: flex; align-items: center; gap: 10px; padding: 0 14px;
+  font-size: 13.5px; font-weight: 500; line-height: 1.3; color: var(--ink); white-space: pre-line;
+}
+.s-badges li:first-child { padding-left: 0; }
+.s-badges li + li { border-left: 1px solid var(--rule); }
+.s-badges i {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  background: color-mix(in srgb, var(--haldi) 18%, var(--paper)); color: var(--haldi-deep);
+}
+
+/* The photo frame: an arch (like a mehrab window), with a haldi copy of the same shape peeking out behind it */
+.s-hero-art { --arch: 220px 220px 28px 28px; position: relative; animation: rise .7s var(--ease) both; }
+/* Desktop trick for a bigger photo: the nav only has a few small links on the right, so the frame
+   moves up into the empty space beside the big logo (negative margin-top), and it is sized from the
+   screen height so it always fits above the fold.
+   150px = space kept above the frame (below the nav links) + the haldi shape and a gap below it;
+   4/5 = the frame's width-to-height. */
+@media (min-width: 861px) {
+  /* margin-right 22px = how far the haldi shape sticks out, so the shape (not the photo) lines up with the page edge */
+  .s-hero-art { justify-self: end; margin-top: -30px; margin-right: 22px; width: min(100%, max(320px, (100svh - 150px) * 4 / 5)); }
+}
+.s-hero-art::before {
+  content: ''; position: absolute; z-index: -1; inset: 26px -22px -22px 26px; border-radius: var(--arch);
+  background: color-mix(in srgb, var(--haldi) 55%, var(--paper));
+}
+.s-hero-media { display: block; aspect-ratio: 4 / 5; border-radius: var(--arch); overflow: hidden; box-shadow: 0 34px 60px -30px rgba(60,30,5,.75); }
+.s-hero-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
+
+/* Tablet: narrower photo column */
+@media (max-width: 1100px) {
+  .s-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 48px; }
+  .s-hero-art { --arch: 180px 180px 24px 24px; }
+  /* 4 in a row gets cramped here: 2 x 2 grid instead */
+  .s-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 0; margin-top: 30px; }
+  .s-badges li { padding: 0 12px; }
+  .s-badges li:nth-child(odd) { padding-left: 0; border-left: 0; }
+}
+/* Phone and small tablet: photo hidden, text centred in one column. 860px, not 760: below ~800px
+   the two buttons would stack beside the photo, so the photo goes before that happens */
+@media (max-width: 860px) {
+  .s-hero { grid-template-columns: 1fr; gap: 40px; padding: 44px 20px 50px; }
+  .s-hero-art { display: none; } /* no photo on phones: the text alone, centred */
+  .s-hero-copy { text-align: center; }
+  .s-ctas { justify-content: center; }
+  .s-badges { grid-template-columns: auto auto; justify-content: center; text-align: left; }
+  .s-hero h1 { font-size: clamp(44px, 13vw, 66px); }
+  .s-sub { font-size: 16.5px; margin: 24px auto 24px; }
+}
+
+/* ---------- Section headings ---------- */
+.s-head h2, .s-order h2, .s-about h2, .s-popular h2, .s-mp-cta h2 { margin: 0; font-weight: 650; font-variation-settings: 'SOFT' 100, 'opsz' 144; font-size: clamp(32px, 4vw, 46px); letter-spacing: -0.02em; line-height: 1.05; }
+.s-empty { text-align: center; color: var(--ink-3); }
+
+/* ---------- About: photo left, story right ---------- */
+.s-about {
+  display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 88px; align-items: center;
+  max-width: 1264px; margin: 0 auto; padding: 40px 24px 80px;
+}
+.s-about-media { position: relative; }
+.s-about-media img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 28px; box-shadow: 0 24px 44px -32px rgba(60,30,10,.55); }
+/* hours card floating over the photo's bottom-right corner */
+.s-about-badge {
+  position: absolute; right: -34px; bottom: 34px; display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px 14px 14px; border-radius: 18px; background: #fffdf8; box-shadow: 0 18px 34px -22px rgba(60,30,10,.5), 0 0 0 1px rgba(150,100,30,.1);
+}
+.s-about-badge i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--haldi); color: var(--cocoa-deep); }
+.s-about-badge span { display: grid; gap: 1px; }
+.s-about-badge small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.s-about-badge b { font-size: 15.5px; white-space: nowrap; }
+.s-about h2 em { font-style: normal; color: var(--haldi-deep); }
+.s-about-tag { margin: 8px 0 0; font-family: var(--f-display); font-style: italic; font-size: 20px; color: var(--brand-text); }
+.s-about-copy > p:not(.s-eyebrow):not(.s-about-tag) { margin: 12px 0 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 62ch; }
+/* points flow side by side and wrap, so the text column stays about as tall as the photo */
+.s-about-points { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 20px 0 26px; padding: 0; }
+.s-about-points li { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15.5px; }
+.s-about-points svg { flex: none; box-sizing: content-box; padding: 7px; border-radius: 50%; background: #f8e5c2; color: var(--haldi-deep); }
+.s-about .btn, .s-mp-cta .btn { border-radius: 999px; }
+
+/* ---------- Mandala decoration between sections ----------
+   A zero-height marker between two sections; the mandala is centred on the screen edge (half of it shows)
+   and sits behind the content (z-index -1 inside .site, which isolates), so it never covers text or cards. */
+.s-mandala { position: relative; height: 0; pointer-events: none; }
+.s-mandala::before {
+  content: ''; position: absolute; z-index: -1; top: 0; width: clamp(240px, 30vw, 420px); aspect-ratio: 1; translate: 0 -50%;
+  background: var(--haldi-deep); opacity: .2;
+  -webkit-mask: url(/images/mandala.webp) center / contain no-repeat; mask: url(/images/mandala.webp) center / contain no-repeat;
+}
+.s-mandala.right::before { right: 0; translate: 50% -50%; }
+.s-mandala.left::before { left: 0; translate: -50% -50%; }
+
+/* ---------- Guest favourites (home) ---------- */
+.s-popular { max-width: 1264px; margin: 0 auto; padding: 0 24px 80px; }
+.s-popular-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.s-popular-head p:not(.s-eyebrow) { margin: 10px 0 0; font-size: 16.5px; color: var(--ink-2); }
+/* "View full menu": outline pill with the arrow in a haldi circle */
+.s-more {
+  display: inline-flex; align-items: center; gap: 12px; flex: none; height: 50px; padding: 0 6px 0 22px; border-radius: 999px;
+  border: 1.5px solid var(--cocoa); font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; transition: background .2s, color .2s;
+}
+.s-more span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--haldi); color: var(--cocoa-deep); transition: transform .25s var(--ease); }
+.s-more:hover { background: var(--cocoa-deep); color: #fdf6ea; }
+.s-more:hover span { transform: rotate(-45deg); }
+.s-popular .s-dishes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+/* Favourite cards: the whole card links to the dish's section of the menu page; dashed line above the price, lift on hover */
+.s-popular .s-dish { position: relative; overflow: hidden; container-type: inline-size; padding: 22px 22px 20px; border-radius: 22px; color: inherit; text-decoration: none; transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
+.s-popular .s-dish { box-shadow: 0 10px 22px -20px rgba(80,45,15,.35); }
+.s-popular .s-dish:hover { transform: translateY(-2px); border-color: #ecc77d; box-shadow: 0 16px 28px -24px rgba(80,45,15,.4); }
+.s-popular .s-dish:focus-visible { outline: 3px solid var(--haldi); outline-offset: 3px; }
+/* dish name always on one line: the size follows the card width (up to 21px), "…" only as a last resort */
+.s-popular .s-dish h3 { margin-top: 4px; font-size: clamp(16px, 8.8cqi, 21px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-popular .s-dish-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.s-popular .s-dish-foot { margin-top: auto; padding-top: 14px; border-top: 1.5px dashed var(--rule); }
+.s-popular .s-dish-desc, .s-popular .s-dish-alt:last-of-type { margin-bottom: 16px; }
+.s-dish-go { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fbe6bd; color: var(--cocoa-deep); transition: background .25s, transform .25s var(--ease); }
+.s-dish-link:hover .s-dish-go { background: var(--haldi); transform: rotate(-45deg); }
+.s-popular .s-dish-foot b { font-family: var(--f-display); font-size: 23px; font-weight: 650; }
+
+/* ---------- Full menu page (/menu) ---------- */
+.s-links a.active { color: var(--ink); border-color: var(--haldi); }
+.s-mp { max-width: 1264px; margin: 0 auto; padding: 24px 24px 50px; }
+.s-mp-head { text-align: center; max-width: 640px; margin: 0 auto 28px; }
+.s-mp-head h1 { margin: 0; font-weight: 650; font-variation-settings: 'SOFT' 100, 'opsz' 144; font-size: clamp(36px, 5vw, 58px); letter-spacing: -0.025em; line-height: 1.05; }
+.s-mp-head > p:last-child { margin: 14px 0 0; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.s-mp-tools {
+  position: sticky; top: 81px; /* height of the slim top bar */ z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+  margin: 0 -24px 8px; padding: 12px 24px; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(10px);
+}
+.s-mp-row { display: flex; gap: 12px; }
+.s-mp-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 18px; border-radius: 999px; background: #fffdf8; border: 1px solid var(--rule); color: var(--ink-3); }
+.s-mp-search:focus-within { border-color: var(--haldi-deep); box-shadow: 0 0 0 3px rgba(232,163,23,.25); }
+.s-mp-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
+.s-mp-veg { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--rule); background: #fffdf8; font-weight: 700; color: var(--ink-2); cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.s-mp-veg-dot { width: 16px; height: 16px; border: 2px solid #1f8a3a; border-radius: 3px; display: grid; place-items: center; }
+.s-mp-veg-dot::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #1f8a3a; }
+.s-mp-veg.on { background: #e1f3e5; border-color: #1f8a3a; color: #17652f; }
+.s-mp-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.s-mp-chips::-webkit-scrollbar { display: none; }
+.s-mp-chips button { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background .2s, border-color .2s; }
+.s-mp-chips button:hover { background: #f8e5c2; border-color: transparent; }
+.s-mp-chips small { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.s-mp-group { padding-top: 30px; scroll-margin-top: 112px; /* + the page's scroll padding = clears the top bar and the sticky search */ }
+.s-mp-group h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; font-size: clamp(26px, 3vw, 32px); font-weight: 650; font-variation-settings: 'SOFT' 100, 'opsz' 144; letter-spacing: -0.015em; }
+.s-mp-group h2 small { font-family: var(--f-ui); font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.s-mp-none { display: grid; justify-items: center; gap: 14px; padding: 50px 0 20px; color: var(--ink-2); }
+.s-mp-none p { margin: 0; font-size: 17px; }
+.s-mp-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 30px; max-width: 1216px; margin: 20px auto 70px; padding: 40px 48px;
+  border-radius: 32px; background: linear-gradient(140deg, #fbe2b0, #f4c873);
+}
+.s-mp-cta p { margin: 10px 0 0; font-size: 16.5px; color: #4a3424; }
+.s-mp-cta .btn { flex: none; }
+
+.s-dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 10px; }
+.s-dish {
+  display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 20px; background: #fffdf8;
+  border: 1px solid var(--rule); box-shadow: 0 14px 30px -24px rgba(80,45,15,.5); animation: rise .45s var(--ease) both;
+}
+.s-dish img { width: calc(100% + 36px); margin: -18px -18px 10px; height: 160px; object-fit: cover; border-radius: 20px 20px 0 0; }
+.s-dish.off { opacity: .55; }
+.s-dish-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 22px; margin-bottom: 4px; }
+.s-tag { height: 22px; padding: 0 8px; display: inline-grid; place-items: center; border-radius: 7px; font-size: 11.5px; font-weight: 700; background: var(--paper-2); color: var(--ink-2); }
+.s-tag-bestseller { background: #fbe6bd; color: #7a4f0c; }
+.s-tag-chef { background: #fde1d3; color: #9a3a16; }
+.s-tag-new { background: #e1f3e5; color: #17652f; }
+.s-tag-jain { background: #efe9ff; color: #5b3fa8; }
+.s-dish h3 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.s-dish-alt { margin: 0; font-size: 13.5px; color: var(--ink-3); }
+.s-dish-desc { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.s-dish-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 12px; }
+.s-dish-foot b { font-size: 18px; }
+.s-note { margin: 20px 0 0; text-align: center; font-size: 13px; color: var(--ink-3); }
+
+/* ---------- Order from your table ---------- */
+.s-order {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: center;
+  max-width: 1216px; margin: 0 auto 60px; padding: 56px 56px;
+  border-radius: 32px; background: linear-gradient(140deg, #fbe4b6, #f4c873);
+}
+/* soft light behind the QR card, and a faint dot grid on the right half */
+.s-order::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 0 48%;
+  background: radial-gradient(circle, rgba(107,66,14,.16) 1.4px, transparent 1.6px) 0 0 / 22px 22px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%);
+}
+.s-order::after { content: ''; position: absolute; z-index: -1; right: 8%; top: 50%; width: 420px; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.55), transparent); }
+.s-order.no-try { grid-template-columns: 1fr; }
+.s-order.no-try::before, .s-order.no-try::after { display: none; }
+.s-order .s-eyebrow { color: #6d4a10; }
+.s-order-copy > p:not(.s-eyebrow) { margin: 14px 0 0; font-size: 16.5px; line-height: 1.6; color: #4a3424; max-width: 52ch; }
+
+.s-steps { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 22px; }
+.s-steps li { position: relative; display: flex; gap: 16px; align-items: flex-start; }
+/* dashed line joining the step icons */
+.s-steps li:not(:last-child)::before { content: ''; position: absolute; left: 23px; top: 52px; bottom: -18px; border-left: 2px dashed rgba(90,55,15,.28); }
+.s-steps i { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 15px; background: #fffaf0; color: var(--haldi-deep); box-shadow: 0 10px 22px -14px rgba(80,45,15,.7), inset 0 0 0 1px rgba(150,100,30,.12); }
+.s-steps div { display: grid; gap: 2px; padding-top: 1px; }
+.s-step-no { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8a5d16; }
+.s-steps b { font-size: 16.5px; }
+.s-steps span { font-size: 14px; line-height: 1.5; color: #5a4332; }
+.s-order.no-try .s-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.s-order.no-try .s-steps li::before { display: none; }
+
+.s-try {
+  position: relative; display: grid; justify-items: center; gap: 6px; width: min(100%, 360px); justify-self: center;
+  padding: 26px 26px 22px; border-radius: 28px; background: #fffdf8; text-align: center;
+  box-shadow: 0 24px 40px -30px rgba(80,45,15,.4), 0 0 0 1px rgba(150,100,30,.08);
+}
+.s-try-tag { position: absolute; top: -15px; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; border-radius: 999px; background: var(--cocoa-deep); color: #fdf6ea; font-size: 13px; font-weight: 700; box-shadow: 0 8px 18px -10px rgba(43,29,20,.8); }
+.s-try-tag i { width: 7px; height: 7px; border-radius: 50%; background: #5fd17a; box-shadow: 0 0 0 3px rgba(95,209,122,.25); }
+.s-try-qr { position: relative; margin: 10px 0 4px; padding: 14px; }
+/* four haldi corner brackets, like a camera scanner */
+.s-try-qr::before {
+  content: ''; position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background:
+    linear-gradient(var(--haldi), var(--haldi)) left top / 26px 4px, linear-gradient(var(--haldi), var(--haldi)) left top / 4px 26px,
+    linear-gradient(var(--haldi), var(--haldi)) right top / 26px 4px, linear-gradient(var(--haldi), var(--haldi)) right top / 4px 26px,
+    linear-gradient(var(--haldi), var(--haldi)) left bottom / 26px 4px, linear-gradient(var(--haldi), var(--haldi)) left bottom / 4px 26px,
+    linear-gradient(var(--haldi), var(--haldi)) right bottom / 26px 4px, linear-gradient(var(--haldi), var(--haldi)) right bottom / 4px 26px;
+  background-repeat: no-repeat;
+}
+.s-try img { display: block; width: 180px; border-radius: 6px; }
+.s-try b { margin-top: 6px; font-family: var(--f-display); font-size: 23px; font-weight: 650; }
+.s-try small { color: var(--ink-2); font-size: 13.5px; line-height: 1.5; max-width: 28ch; }
+.s-try .btn { margin-top: 10px; border-radius: 999px; padding-inline: 20px; }
+.s-try code { max-width: 100%; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); opacity: .8; }
+
+/* ---------- Perks ---------- */
+.s-perks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1216px; margin: 0 auto 70px; padding: 22px; border-radius: 24px; background: #fbf0dc; }
+.s-perk { display: flex; gap: 12px; align-items: flex-start; padding: 6px; }
+.s-perk > span { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fffdf8; color: var(--haldi-deep); box-shadow: inset 0 0 0 1px var(--rule); }
+.s-perk div { display: grid; gap: 3px; }
+.s-perk b { font-size: 15px; }
+.s-perk small { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+
+/* ---------- Visit ---------- */
+
+/* ---------- Guest reviews: 3-column grid, cards span 2-1 / 1-2 ---------- */
+.s-reviews { padding: 80px max(24px, calc((100% - 1216px) / 2)); background: #f8eedd; border-top: 1px solid var(--rule); }
+.s-reviews-head { max-width: 640px; margin-bottom: 44px; }
+
+.s-reviews-head h2 { margin: 0; font-weight: 650; font-variation-settings: 'SOFT' 100, 'opsz' 144; font-size: clamp(32px, 4vw, 46px); letter-spacing: -0.02em; line-height: 1.05; }
+.s-reviews-head h2 em { font-style: normal; color: var(--haldi-deep); }
+.s-reviews-head > p:last-child { margin: 14px 0 0; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.s-reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.s-review {
+  display: flex; flex-direction: column; margin: 0; padding: 26px; border-radius: 20px;
+  background: #fffbf4; border: 1px solid var(--rule); transition: border-color .2s, box-shadow .2s;
+}
+.s-review:nth-child(4n + 1), .s-review:nth-child(4n + 4) { grid-column: span 2; }
+.s-review:hover { border-color: color-mix(in srgb, var(--haldi) 55%, var(--rule)); box-shadow: 0 22px 40px -28px rgba(60,30,5,.45); }
+.s-stars { display: flex; gap: 3px; margin-bottom: 16px; color: var(--haldi); }
+.s-stars svg { fill: currentColor; }
+.s-review blockquote { flex: 1; margin: 0 0 26px; font-size: 17px; line-height: 1.65; color: var(--ink-2); max-width: 60ch; }
+.s-review figcaption { display: flex; align-items: center; gap: 12px; }
+.s-review figcaption img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.s-review figcaption span { display: grid; gap: 2px; }
+.s-review figcaption b { font-size: 15px; color: var(--ink); }
+.s-review figcaption small { font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 900px) {
+  .s-reviews { padding: 60px 16px; }
+  .s-reviews-head { margin: 0 auto 32px; text-align: center; }
+  .s-reviews-head .s-eyebrow { justify-content: center; }
+  .s-reviews-grid { grid-template-columns: 1fr; gap: 16px; }
+  .s-review:nth-child(n) { grid-column: auto; }
+  .s-review { padding: 22px; }
+  .s-review blockquote { font-size: 16px; }
+}
+
+/* ---------- FAQ: centred accordion ---------- */
+.s-faq { max-width: 860px; margin: 0 auto; padding: 84px 24px 90px; }
+.s-faq-head { text-align: center; margin-bottom: 40px; }
+.s-faq-head h2 { margin: 0; font-weight: 650; font-variation-settings: 'SOFT' 100, 'opsz' 144; font-size: clamp(32px, 4vw, 46px); letter-spacing: -0.02em; line-height: 1.05; }
+.s-faq-head > p:last-child { margin: 14px auto 0; max-width: 46ch; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.s-faq-item { border-bottom: 1px solid var(--rule); }
+.s-faq-item h3 { margin: 0; }
+.s-faq-item button {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 24px 2px;
+  text-align: left; font-family: var(--f-ui); font-size: 19px; font-weight: 600; color: var(--ink); transition: color .2s;
+}
+.s-faq-item button svg { flex: none; color: var(--ink-3); transition: color .2s, transform .3s var(--ease); }
+.s-faq-item button:hover, .s-faq-item button:hover svg, .s-faq-item.open button svg { color: var(--haldi-deep); }
+/* Height animation without JS: the answer row grows from 0fr to 1fr */
+.s-faq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s var(--ease), opacity .32s var(--ease); }
+.s-faq-item.open .s-faq-a { grid-template-rows: 1fr; opacity: 1; }
+.s-faq-a > div { overflow: hidden; }
+.s-faq-a p { margin: 0; padding: 0 40px 24px 2px; font-size: 16.5px; line-height: 1.7; color: var(--ink-2); }
+@media (max-width: 900px) {
+  .s-faq { padding: 60px 20px 64px; }
+  .s-faq-item button { font-size: 17px; padding: 20px 2px; }
+  .s-faq-a p { padding-right: 8px; font-size: 15.5px; }
+}
+
+/* ---------- Footer: brand | quick links | contact | map, then a bottom bar ---------- */
+.s-foot {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 1.5fr .8fr 1.3fr 1.5fr; gap: 40px; padding: 60px max(24px, calc((100% - 1216px) / 2)) 0;
+  background: var(--cocoa-deep); color: #d9c6ab; font-size: 15px;
+}
+/* Haldi leaf sprig growing up through the bottom line, a little right of centre (line drawing, coloured here
+   through a mask). The line is drawn as two pieces that fade out into a gap behind the sprig, so it never crosses the leaves. */
+.s-foot-bottom {
+  --leaf-x: 59%; --leaf-w: 118px;
+  position: relative; border-top: 0 !important;
+  background:
+    linear-gradient(to right, #45311f calc(100% - 70px), transparent) left top / calc(var(--leaf-x) - 2px) 1px no-repeat,
+    linear-gradient(to left, #45311f calc(100% - 70px), transparent) right top / calc(100% - var(--leaf-x) - var(--leaf-w) + 2px) 1px no-repeat;
+}
+.s-foot-bottom::before {
+  content: ''; position: absolute; left: var(--leaf-x); bottom: -22px;
+  width: var(--leaf-w); aspect-ratio: 1; background: var(--haldi); opacity: .6; pointer-events: none;
+  -webkit-mask: url(/images/leaf-sprig.svg) center / contain no-repeat; mask: url(/images/leaf-sprig.svg) center / contain no-repeat;
+}
+.s-foot-logo { width: 230px; color: #f3dfb8; }
+.s-foot-brand p { margin: 2px 0 4px; max-width: 36ch; line-height: 1.7; }
+.s-social { display: flex; gap: 10px; }
+.s-social a {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid #4a3526; color: #e9dcc8; transition: background .2s, color .2s, border-color .2s;
+}
+.s-social a:hover { background: var(--haldi); border-color: var(--haldi); color: var(--cocoa-deep); }
+.s-foot h4 { margin: 0 0 18px; font-size: 16px; font-weight: 700; color: #fdf6ea; }
+.s-foot > div { display: grid; align-content: start; gap: 12px; }
+.s-foot a { color: inherit; text-decoration: none; }
+.s-foot > div > a:hover, .s-foot-contact a:hover { color: var(--haldi); }
+.s-foot-contact { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; line-height: 1.5; }
+.s-foot-contact li { display: flex; gap: 12px; align-items: flex-start; }
+.s-foot-contact svg { flex: none; margin-top: 2px; color: var(--haldi); }
+/* Map card */
+.s-map { height: 210px; border-radius: 14px; overflow: hidden; background: #3a291c; }
+.s-map iframe { display: block; width: 100%; height: 100%; border: 0; }
+.s-foot-bottom {
+  grid-column: 1 / -1; display: flex !important; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-top: -12px; padding: 22px 0 26px; border-top: 1px solid #45311f; font-size: 13.5px; color: #a68f78;
+}
+.s-foot-bottom p { margin: 0; }
+.s-foot-bottom a, .s-foot-bottom button { display: inline-flex; border: 0; background: none; padding: 0; font: inherit; cursor: pointer; align-items: center; gap: 6px; font-weight: 600; color: #d9c6ab; }
+.s-foot-bottom a:hover, .s-foot-bottom button:hover { color: var(--haldi); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 900px) {
+  /* Hamburger button (right) opens a drawer that slides in from the left and covers ~two thirds of the screen */
+  .s-links, .s-login { display: none; } /* Login lives in the drawer here */
+  /* bar keeps Order Now next to the hamburger */
+  .s-actions { margin: 10px 0 0 auto; }
+  .s-nav.scrolled .s-actions { margin-top: 0; }
+  .s-burger {
+    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+    color: var(--ink); background: color-mix(in srgb, var(--haldi) 18%, var(--paper));
+  }
+  .s-drawer-bg {
+    display: block; position: fixed; inset: 0; z-index: 90; background: rgba(43, 29, 20, .45);
+    opacity: 0; pointer-events: none; transition: opacity .3s var(--ease);
+  }
+  .s-drawer-bg.open { opacity: 1; pointer-events: auto; }
+  .s-drawer {
+    display: flex; flex-direction: column; position: fixed; z-index: 100; top: 0; bottom: 0; left: 0;
+    width: max(260px, 66vw); padding: 18px 18px 24px; overflow-y: auto;
+    background: var(--paper); border-radius: 0 12px 12px 0;
+    transform: translateX(-102%); transition: transform .32s var(--ease);
+  }
+  .s-drawer.open { transform: none; box-shadow: 24px 0 60px -30px rgba(43,29,20,.6); } /* shadow only when open, or it peeks in at the left edge */
+  .s-drawer-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+  .s-drawer-logo { width: 118px; color: var(--cocoa); }
+  .s-drawer-x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink); background: color-mix(in srgb, var(--haldi) 18%, var(--paper)); }
+  .s-drawer-kicker { margin: 22px 4px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--brand-text); }
+  /* Each link is a row: round icon, label, chevron */
+  .s-drawer-links { display: grid; gap: 4px; }
+  .s-drawer-links a, .s-drawer-links button {
+    display: flex; align-items: center; gap: 14px; padding: 10px 8px; border-radius: 14px;
+    font-family: var(--f-display); font-size: clamp(17px, 4.6vw, 20px); font-weight: 600; font-variation-settings: 'SOFT' 100;
+    color: var(--ink); text-decoration: none; white-space: nowrap; transition: background .2s;
+  }
+  .s-drawer-links button { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
+  .s-drawer-links :is(a, button) > svg { margin-left: auto; color: var(--ink-3); transition: transform .2s var(--ease); }
+  .s-drawer-links i {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background: color-mix(in srgb, var(--haldi) 18%, var(--paper)); color: var(--haldi-deep);
+  }
+  .s-drawer-links :is(a, button):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--haldi) 12%, transparent); }
+  .s-drawer-links :is(a, button):hover > svg { transform: translateX(3px); color: var(--haldi-deep); }
+  /* Cocoa card pinned to the bottom */
+  .s-drawer-card { margin-top: auto; padding: 18px 16px 16px; border-radius: 16px; background: var(--cocoa-deep); color: #e9dcc8; }
+  .s-drawer-card ul { display: grid; gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
+  .s-drawer-card li { display: flex; gap: 10px; align-items: flex-start; }
+  .s-drawer-card li svg { flex: none; margin-top: 1px; color: var(--haldi); }
+  .s-drawer-card a:not(.btn) { color: #fff6e5; font-weight: 700; text-decoration: none; }
+  .s-drawer-cta { width: 100%; height: 50px; border-radius: 999px; gap: 8px; }
+  .s-logo { width: 140px; }
+  .s-nav.scrolled .s-logo { width: 110px; }
+  .s-order { grid-template-columns: 1fr; gap: 44px; margin: 0 16px 50px; padding: 34px 22px 36px; }
+  .s-order::before { inset: 52% 0 0 0; -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); }
+  .s-order::after { right: 50%; top: auto; bottom: 0; translate: 50% 20%; width: 340px; }
+  .s-order.no-try .s-steps { grid-template-columns: 1fr; }
+  .s-order.no-try .s-steps li::before { display: block; }
+  .s-perks { grid-template-columns: 1fr 1fr; margin: 0 16px 50px; }
+    .s-foot { grid-template-columns: 1fr 1fr; gap: 34px 24px; padding-top: 44px; }
+  .s-foot-brand, .s-foot > div:has(.s-map) { grid-column: 1 / -1; }
+}
+/* Narrow phones: a smaller Order Now so the logo, button and hamburger fit in one row */
+@media (max-width: 420px) {
+  .s-order-btn { height: 40px; padding: 0 16px; font-size: 14px; }
+}
+@media (max-width: 520px) {
+  /* Phone footer: Quick links (narrow) and Contact side by side; brand and map stay full width */
+  .s-foot { grid-template-columns: auto 1fr; gap: 34px 36px; }
+  .s-perks { grid-template-columns: 1fr; }
+  .s-cat-ic { width: 70px; height: 70px; font-size: 30px; }
+}
+
+/* ---------- About, favourites and menu page on smaller screens ---------- */
+@media (max-width: 1100px) {
+  .s-about { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 64px; }
+  .s-popular .s-dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .s-about { grid-template-columns: 1fr; gap: 44px; padding: 10px 20px 70px; }
+  .s-about-media { display: none; } /* stacked layout: text only (a hidden lazy image is not downloaded) */
+  /* text alone now: centred, like the hero above it */
+  .s-about-copy { text-align: center; }
+  .s-about .s-eyebrow { justify-content: center; }
+  .s-about-copy > p:not(.s-eyebrow):not(.s-about-tag) { margin-left: auto; margin-right: auto; }
+  .s-about-points { justify-content: center; }
+  /* Guest favourites heading too, so the two sections read the same; the cards stay as they are */
+  .s-popular-head { flex-direction: column; align-items: center; text-align: center; }
+  .s-popular .s-eyebrow { justify-content: center; }
+}
+@media (max-width: 560px) {
+  /* one point per line: keep the block centred but the icons in one straight column */
+  .s-about-points { display: grid; justify-content: center; justify-items: start; text-align: left; }
+  .s-mp-cta { flex-direction: column; align-items: flex-start; padding: 32px 26px; margin: 10px 20px 60px; }
+}
+@media (max-width: 760px) {
+  .s-about { padding-top: 0; }
+  .s-popular, .s-mp { padding-left: 20px; padding-right: 20px; }
+  .s-mp-tools { top: 75px; margin: 0 -20px 8px; padding: 10px 20px; }
+  .s-mp-group { scroll-margin-top: 100px; }
+}
+@media (max-width: 560px) {
+  .s-popular .s-dishes { grid-template-columns: 1fr; }
+  /* (heading is centred from 860px down, see above) */
+  .s-mp-veg { padding: 0 14px; }
+  .s-mp-search, .s-mp-veg { height: 46px; }
+}
+
+/* 900px and below (same width where the map goes full-width): the map sits right above the line, so the sprig moves into its own strip below the bottom line */
+@media (max-width: 900px) {
+  .s-foot-bottom { --leaf-x: 54%; --leaf-w: 104px; padding-bottom: 74px; background: linear-gradient(#45311f, #45311f) top / 100% 1px no-repeat; }
+}

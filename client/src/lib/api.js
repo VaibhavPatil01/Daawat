@@ -1,0 +1,41 @@
+import { deviceId } from './device';
+
+// Where the API lives. Empty in development (Vite proxies /api to localhost:5000); on Vercel set
+// VITE_API_URL to the backend's address, e.g. https://daawat-api.onrender.com
+export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+const TOKEN_KEY = 'mezbaan_token';
+
+export const auth = {
+  get token() {
+    return localStorage.getItem(TOKEN_KEY);
+  },
+  set(token) {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  },
+};
+
+export async function api(path, { method = 'GET', body } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const token = auth.token;
+  if (token && !path.startsWith('/public')) headers.Authorization = `Bearer ${token}`;
+  // Customer calls carry this phone's id: it decides which bill on the table is theirs.
+  if (path.startsWith('/public')) headers['X-Device'] = deviceId();
+
+  let res;
+  try {
+    res = await fetch(`${API_URL}/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new Error('Internet connection check karein');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && token && !path.startsWith('/auth/login')) window.dispatchEvent(new Event('auth:expired'));
+    const err = new Error(data.error || 'Kuch gadbad ho gayi');
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}

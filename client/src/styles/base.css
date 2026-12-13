@@ -1,0 +1,208 @@
+:root {
+  /* Latin glyphs come from the first font; Hindi/Marathi glyphs fall through to the Devanagari one. */
+  --f-display: 'Fraunces', 'Tiro Devanagari Marathi', Georgia, serif;
+  --f-ui: 'DM Sans', 'Mukta', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'Courier Prime', 'Mukta', 'Courier New', monospace;
+  --f-deva: 'Tiro Devanagari Marathi', 'Noto Sans Devanagari', serif;
+
+  /* Daawat palette: warm cream paper, mustard-amber accent, cocoa-brown ink (from the logo) */
+  --paper: #fdf6ea;
+  --paper-2: #f7ead4;
+  --paper-3: #ecd8b6;
+  --ink: #2b1d14;
+  --ink-2: #6e5a4a;
+  --ink-3: #9a8572;
+  --rule: #eadbc2;
+  --cocoa: #43210f;        /* logo brown */
+  --cocoa-deep: #2b1d14;   /* footer / sidebar */
+
+  --brand: #edae45;        /* mustard amber; dark text sits on it */
+  --brand-ink: #2b1d14;
+  --brand-text: #8c5f17;   /* amber that is dark enough for text on cream */
+  --haldi: #edae45;
+  --haldi-deep: #b97a1e;
+  --veg: #1d8a3f;
+  --nonveg: #a5401f;
+  --egg: #d49b0a;
+  --danger: #c4321c;
+
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 24px;
+  --shadow: 0 1px 0 rgba(60, 30, 10, 0.06), 0 10px 30px -12px rgba(60, 30, 10, 0.35);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--f-ui);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 60%, transparent); outline-offset: 2px; }
+.deva { font-family: var(--f-deva); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Diet mark (veg / non-veg / egg) ---------- */
+.diet {
+  --c: var(--veg);
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--s); height: var(--s);
+  border: 1.6px solid var(--c); border-radius: 3px; background: #fff;
+}
+.diet > span { width: 46%; height: 46%; border-radius: 50%; background: var(--c); }
+.diet-nonveg { --c: var(--nonveg); }
+.diet-nonveg > span { border-radius: 0; width: 0; height: 0; background: none;
+  border-left: calc(var(--s) * 0.26) solid transparent; border-right: calc(var(--s) * 0.26) solid transparent;
+  border-bottom: calc(var(--s) * 0.44) solid var(--c); }
+.diet-egg { --c: var(--egg); }
+
+.spice { display: inline-flex; color: #d23a17; gap: 0; }
+.spice svg { margin-right: -3px; fill: currentColor; fill-opacity: 0.18; }
+
+/* ---------- Switch ---------- */
+.switch {
+  --on: var(--veg);
+  position: relative; width: 44px; height: 26px; border-radius: 99px; flex: none;
+  background: #cdbba0; transition: background 0.25s var(--ease);
+}
+.switch > span {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform 0.3s var(--spring);
+}
+.switch.on { background: var(--on); }
+.switch.on > span { transform: translateX(18px); }
+.switch-brand { --on: var(--brand); }
+.switch-haldi { --on: var(--haldi-deep); }
+.switch:disabled { opacity: .5; }
+
+/* ---------- Bottom sheet ---------- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(30, 16, 6, 0.48); backdrop-filter: blur(3px);
+  animation: fade 0.2s var(--ease);
+}
+.sheet {
+  width: 100%; max-width: 560px; max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
+  background: var(--paper); border-radius: 26px 26px 0 0; padding: 8px 20px calc(24px + env(safe-area-inset-bottom));
+  animation: rise 0.38s var(--ease); box-shadow: 0 -20px 60px -20px rgba(0,0,0,.5);
+}
+.sheet-grip { width: 44px; height: 5px; border-radius: 9px; background: var(--paper-3); margin: 4px auto 14px; }
+@media (min-width: 760px) {
+  .sheet-backdrop { align-items: center; }
+  .sheet { border-radius: 26px; }
+}
+
+/* ---------- Toasts ---------- */
+.toaster { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: grid; gap: 8px; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
+.toast {
+  display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 14px;
+  background: #22150d; color: #fff6e5; font-weight: 600; font-size: 14px; box-shadow: var(--shadow);
+  animation: drop 0.35s var(--spring);
+}
+.toast svg { color: #7bd88f; flex: none; }
+.toast-error { background: #7d1d0f; }
+.toast-error svg { color: #ffb4a3; }
+.toast-soon svg { color: var(--haldi); } /* "coming soon" notes: a clock, not a tick */
+
+/* ---------- Spinner ---------- */
+.spinner { display: flex; gap: 6px; justify-content: center; padding: 40px; }
+.spinner span { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); animation: bob 0.9s var(--ease) infinite; }
+.spinner span:nth-child(2) { animation-delay: 0.12s; background: var(--haldi); }
+.spinner span:nth-child(3) { animation-delay: 0.24s; background: var(--veg); }
+
+/* ---------- Buttons & fields ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; padding: 0 20px; border-radius: 14px; font-weight: 700; font-size: 15px; letter-spacing: 0.01em;
+  background: var(--brand); color: var(--brand-ink); transition: transform 0.15s var(--ease), filter 0.2s, background 0.2s;
+  white-space: nowrap; text-decoration: none;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:hover:not(:disabled) { filter: brightness(1.06); }
+.btn:disabled { opacity: 0.5; }
+.btn-block { width: 100%; }
+.btn-lg { height: 56px; font-size: 17px; border-radius: 16px; }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 11px; }
+.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-soft { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
+.btn-dark { background: var(--ink); color: var(--paper); }
+.btn-veg { background: var(--veg); color: #fff; }
+.btn-haldi { background: var(--haldi); color: #2a1800; }
+.btn-cocoa { background: var(--cocoa-deep); color: #fdf6ea; }
+.btn-danger { background: var(--danger); color: #fff; }
+
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.input {
+  width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; font-size: 15px; font-weight: 500;
+  border: 1.5px solid var(--rule); background: #fffdf8; color: var(--ink); transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea.input { height: auto; min-height: 76px; padding: 12px 14px; resize: vertical; }
+.input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent); }
+.input::placeholder { color: var(--ink-3); font-weight: 400; }
+
+/* ---------- Hindi / Marathi ---------- */
+/* Letter-spacing breaks Devanagari conjuncts, and uppercase means nothing there. */
+html:lang(hi) *, html:lang(mr) * { letter-spacing: 0 !important; }
+/* Dish names on KOTs and bills: a monospace space is very wide between Devanagari words, so use the UI face there. */
+html:is(:lang(hi), :lang(mr)) :is(.ticket-name, .rline > span:first-child, .r-row > span:first-child) { font-family: var(--f-ui); }
+html:lang(hi) body, html:lang(mr) body { line-height: 1.5; }
+
+/* ---------- Language switch ---------- */
+.lang { position: relative; flex: none; }
+.lang-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 11px; border-radius: 99px;
+  font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: background .2s;
+}
+.lang-light .lang-btn { background: #fffdf8; border: 1.5px solid var(--rule); color: var(--ink); }
+.lang-glass .lang-btn { background: color-mix(in srgb, var(--brand-ink) 12%, transparent); color: var(--brand-ink); backdrop-filter: blur(4px); }
+.lang-glass .lang-btn:hover { background: color-mix(in srgb, var(--brand-ink) 20%, transparent); }
+.lang-dark .lang-btn { height: 40px; border-radius: 12px; background: var(--surface, #fffbf4); border: 1px solid var(--line, #eadbc2); color: var(--ink-2, #6e5a4a); }
+.lang-dark .lang-btn:hover { color: var(--ink, #2b1d14); }
+.lang-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 70; min-width: 190px; margin: 0; padding: 6px; list-style: none;
+  border-radius: 16px; background: #fffdf8; color: #24160e; box-shadow: 0 18px 40px -12px rgba(40,20,5,.45), 0 0 0 1px rgba(90,50,20,.1);
+  animation: drop .25s var(--spring);
+}
+.lang-menu button { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 10px; width: 100%; padding: 9px 12px; border-radius: 11px; text-align: left; }
+.lang-menu button:hover { background: #f8ecd6; }
+.lang-menu button.on { background: #fbe6bd; }
+.lang-menu b { font-size: 16px; }
+.lang-menu small { grid-row: 2; font-size: 12px; color: #9a8572; }
+.lang-menu svg { grid-row: span 2; grid-column: 2; color: #1d8a3f; }
+
+/* ---------- Animations ---------- */
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+@keyframes drop { from { transform: translateY(-16px) scale(0.96); opacity: 0; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-8px); opacity: 1; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 var(--pulse, rgba(244,179,61,.7)); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes steam { 0% { transform: translateY(6px) scaleY(.8); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-14px) scaleY(1.1); opacity: 0; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Logo ---------- */
+/* The PNG is used as a mask, so one file can be drawn in any colour (cocoa on cream, cream on brown, ink on amber). */
+.logo-mark {
+  display: block; aspect-ratio: 1439 / 779; background: currentColor;
+  -webkit-mask: url(/brand/daawat-logo.png) center / contain no-repeat;
+          mask: url(/brand/daawat-logo.png) center / contain no-repeat;
+}
+
+/* Customer sheets (cart, orders, ...) scroll without a visible scrollbar; staff drawers keep theirs. */
+.sheet:not(.drawer) { scrollbar-width: none; }
+.sheet:not(.drawer)::-webkit-scrollbar { display: none; }

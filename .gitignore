@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Secrets: keep .env files local, commit only the examples
+.env
+.env.*
+!.env.example
+
+# Deploy tool folders
+.vercel/
+.render/
+
+# Logs and caches
+*.log
+npm-debug.log*
+.npm/
+.eslintcache
+.cache/
+coverage/
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
