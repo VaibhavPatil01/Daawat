@@ -32,15 +32,21 @@ function SheetHead({ kicker, title, onClose }) {
   );
 }
 
-export function CatalogSheet({ open, onClose, sections, onPick }) {
+export function CatalogSheet({ open, onClose, sections, active, onPick }) {
   const { t, local, other } = useT();
   return (
     <Sheet open={open} onClose={onClose} label={t('c.sections')} className="catalog-sheet">
       <h2 className="sheet-title">{t('c.menu')}</h2>
       <ul className="catalog">
+        <li>
+          <button className={active === 'all' ? 'on' : ''} onClick={() => onPick('all')}>
+            <span>{t('c.all')}</span>
+            <b>{sections.reduce((n, s) => n + s.items.length, 0)}</b>
+          </button>
+        </li>
         {sections.map((s) => (
           <li key={s._id}>
-            <button onClick={() => onPick(s._id)}>
+            <button className={active === s._id ? 'on' : ''} onClick={() => onPick(s._id)}>
               <span>{local(s)}{other(s) && <small>{other(s)}</small>}</span>
               <b>{s.items.length}</b>
             </button>

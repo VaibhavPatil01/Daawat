@@ -65,6 +65,7 @@ export const STRINGS = {
   'c.clearSearch': ['Clear search', 'खोज हटाएँ', 'शोध काढा'],
   'c.veg': ['Veg', 'वेज', 'व्हेज'],
   'c.vegOnly': ['Show veg only', 'सिर्फ़ शाकाहारी दिखाएँ', 'फक्त शाकाहारी दाखवा'],
+  'c.all': ['All', 'सभी', 'सर्व'],
   'c.sections': ['Menu sections', 'मेनू के हिस्से', 'मेनूचे विभाग'],
   'c.closedTitle': ['Kitchen is not taking orders right now.', 'किचन अभी ऑर्डर नहीं ले रहा है।', 'किचन सध्या ऑर्डर घेत नाही.'],
   'c.closedSub': ['You can still browse the menu, or call the staff.', 'आप मेनू देख सकते हैं या स्टाफ़ को बुला सकते हैं।', 'तुम्ही मेनू पाहू शकता किंवा स्टाफला बोलवू शकता.'],

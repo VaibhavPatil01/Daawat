@@ -47,7 +47,7 @@ export default function MenuPage({ webSlug }) {
   const [celebrate, setCelebrate] = useState(null);
   const [closed, setClosed] = useState(null);
   const [moved, setMoved] = useState(null);
-  const [activeCat, setActiveCat] = useState(null);
+  const [activeCat, setActiveCat] = useState('all');
   const [bump, setBump] = useState(0);
 
   const pickTable = useCallback((id) => setSearch(id ? { table: id } : {}, { replace: true }), [setSearch]);
@@ -132,30 +132,25 @@ export default function MenuPage({ webSlug }) {
       .slice(0, 6);
   }, [menu, cart, vegOnly]);
 
-  /* ----- scroll spy for the category chips ----- */
+  /* ----- category tabs: "All" lists every section, a tab shows only its own items ----- */
   const toolbarRef = useRef(null);
   const chipsRef = useRef(null);
+  const tab = activeCat === 'all' || query.trim() || !sections.some((s) => s._id === activeCat) ? 'all' : activeCat;
+  const shown = tab === 'all' ? sections : sections.filter((s) => s._id === tab);
   useEffect(() => {
-    const offset = (toolbarRef.current?.offsetHeight || 120) + 10;
-    const els = sections.map((s) => document.getElementById(`cat-${s._id}`)).filter(Boolean);
-    const obs = new IntersectionObserver((entries) => {
-      const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (top) setActiveCat(top.target.dataset.id);
-    }, { rootMargin: `-${offset}px 0px -65% 0px` });
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
-  }, [sections]);
-  useEffect(() => {
-    const chip = chipsRef.current?.querySelector(`[data-id="${activeCat}"]`);
+    const chip = chipsRef.current?.querySelector(`[data-id="${tab}"]`);
     chip?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-  }, [activeCat]);
+  }, [tab]);
 
   const jumpTo = (id) => {
-    const el = document.getElementById(`cat-${id}`);
-    if (!el) return;
-    const offset = (toolbarRef.current?.offsetHeight || 120) + 4;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    setActiveCat(id);
     setSheet(null);
+    // bring the list's start under the toolbar, but don't jump down if the guest is still at the top
+    const menuEl = document.querySelector('.cust .menu');
+    const bar = toolbarRef.current;
+    if (menuEl && bar && bar.getBoundingClientRect().top <= 0) {
+      window.scrollTo({ top: menuEl.getBoundingClientRect().top + window.scrollY - bar.offsetHeight, behavior: 'auto' });
+    }
   };
 
   async function placeOrder({ note, customerName }) {
@@ -254,8 +249,9 @@ export default function MenuPage({ webSlug }) {
           </label>
         </div>
         <nav className="chips" ref={chipsRef} aria-label={t('c.sections')}>
+          <button data-id="all" className={`chip ${tab === 'all' ? 'on' : ''}`} onClick={() => jumpTo('all')}>{t('c.all')}</button>
           {sections.map((s) => (
-            <button key={s._id} data-id={s._id} className={`chip ${activeCat === s._id ? 'on' : ''}`} onClick={() => jumpTo(s._id)}>
+            <button key={s._id} data-id={s._id} className={`chip ${tab === s._id ? 'on' : ''}`} onClick={() => jumpTo(s._id)}>
               {local(s)}
             </button>
           ))}
@@ -277,7 +273,7 @@ export default function MenuPage({ webSlug }) {
             <button className="btn btn-soft btn-sm" onClick={() => { setQuery(''); setVegOnly(false); }}>{t('c.clearFilters')}</button>
           </div>
         )}
-        {sections.map((s) => (
+        {shown.map((s) => (
           <section key={s._id} id={`cat-${s._id}`} data-id={s._id} className="menu-section">
             <h2 className="section-title">
               <span>{local(s)}</span>
@@ -321,7 +317,7 @@ export default function MenuPage({ webSlug }) {
         )}
       </div>
 
-      <CatalogSheet open={sheet === 'catalog'} onClose={() => setSheet(null)} sections={sections} onPick={jumpTo} />
+      <CatalogSheet open={sheet === 'catalog'} onClose={() => setSheet(null)} sections={sections} active={tab} onPick={jumpTo} />
       <CartSheet
         open={sheet === 'cart'} onClose={() => setSheet(null)} lines={lines} restaurant={restaurant} tableLabel={menu.table && stamp}
         suggestions={suggestions} onAdd={add} onDec={dec} onNote={setNote} onPlace={placeOrder}
@@ -422,7 +418,19 @@ function ThankYou({ restaurant, total, onDone }) {
   return (
     <div className="thanks">
       <div className="thanks-card">
-        <p className="thanks-namaste">🙏</p>
+        <span className="thanks-namaste" aria-hidden="true">
+          {/* folded hands, drawn in the brand's own colours instead of the emoji */}
+          <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <g id="namaste-hand">
+              <path d="M24 5c-3.4 1-6.2 6.6-7.4 13.6L15 27c-.6 3-2.6 5.6-5 7.6" />
+              <path d="M24 5v26.5" />
+              <path d="M24 22.5c-1.8-.4-3.3.6-3.6 2.6" />
+              <path d="M10 34.6l8 8" />
+              <path d="M24 31.5l-6 11.1" />
+            </g>
+            <use href="#namaste-hand" transform="matrix(-1 0 0 1 48 0)" />
+          </svg>
+        </span>
         <h2>{t('c.thanks')}</h2>
         <p className="thanks-sub">{t('c.thanksSub', { name: restaurant.name })}</p>
         {total > 0 && <p className="thanks-paid">{t('c.billSettled', { amt: rupee(total) })}</p>}
