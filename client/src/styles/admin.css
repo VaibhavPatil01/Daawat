@@ -308,6 +308,9 @@ code { font-family: var(--f-mono); background: var(--surface-2); padding: 2px 6p
 
 /* Waiter order pad */
 .drawer-pad { display: flex; flex-direction: column; }
+/* only the dish list may shrink on a short screen; the chips row would otherwise get squashed (it scrolls sideways, so its min height is 0) */
+.drawer-pad > * { flex-shrink: 0; }
+.drawer-pad > .pad-items { flex-shrink: 1; }
 .pad-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 .pad-table { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); }
 .pad-table b { font-family: var(--f-display); font-size: 22px; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -636,7 +639,7 @@ code { font-family: var(--f-mono); background: var(--surface-2); padding: 2px 6p
   .board { grid-template-columns: 1fr; }
   .lane { min-height: 0; }
   .menu-admin { grid-template-columns: 1fr; }
-  .cat-list { position: static; display: flex; overflow-x: auto; }
+  .cat-list { position: static; display: flex; overflow-x: auto; padding-bottom: 6px; }
   .cat-btn { flex: none; }
   .cat-btn small, .cat-edit { display: none !important; }
   .avail > span { display: none; } /* only the In stock / Sold out text: the switch keeps its knob */
@@ -715,3 +718,11 @@ code { font-family: var(--f-mono); background: var(--surface-2); padding: 2px 6p
   .me-row { flex-wrap: wrap; }
 }
 @media (max-width: 900px) { .kitchen-btn { display: none; } }
+
+/* ---------- Scrollbars: thin haldi thumb, no grey track or arrows (they stay, so mouse users can still scroll) ---------- */
+.admin, .admin * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--haldi) 85%, #7a4a10) transparent; }
+/* Safari and older browsers that ignore scrollbar-color */
+.admin ::-webkit-scrollbar { width: 8px; height: 8px; }
+.admin ::-webkit-scrollbar-track { background: transparent; }
+.admin ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--haldi) 85%, #7a4a10); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+.admin ::-webkit-scrollbar-button { display: none; }
