@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SessionProvider } from './lib/session';
 import { LanguageProvider } from './lib/i18n';
-import { Spinner, Toaster } from './components/ui';
+import { BusyOverlay, Spinner, Toaster } from './components/ui';
 import MenuPage from './customer/MenuPage';
 import { useSite } from './site/useSite';
 
@@ -53,6 +53,7 @@ createRoot(document.getElementById('root')).render(
           </Routes>
         </Suspense>
       </BrowserRouter>
+      <BusyOverlay />
       <Toaster />
     </SessionProvider>
     </LanguageProvider>

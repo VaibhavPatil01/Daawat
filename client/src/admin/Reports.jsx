@@ -485,7 +485,7 @@ function SeriesTable({ series }) {
 
 async function downloadCsv(period, t) {
   try {
-    const bills = await api(`/reports/bills?from=${period.from}&to=${period.to}`);
+    const bills = await api(`/reports/bills?from=${period.from}&to=${period.to}`, { busy: true });
     const head = ['Date', 'Time', 'Table', 'Payment', 'Subtotal', 'Discount', 'Service charge', 'Tax', 'Round off', 'Total'];
     const cell = (v) => (/[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''));
     const lines = bills.map((b) => {

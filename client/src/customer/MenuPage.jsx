@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
+import { startBusy } from '../lib/busy';
 import { useSocket } from '../lib/socket';
 import { useT } from '../lib/i18n';
 import { billName, guestCancelled, rupee, itemCount } from '../lib/format';
@@ -165,21 +166,30 @@ export default function MenuPage({ webSlug }) {
   }
 
   async function request(type) {
+    // keep the spinner up until the fresh table state is in, so "Ask for bill" can't be pressed twice
+    const done = startBusy();
     try {
       // The name (if they gave one when ordering) tells staff who at the table is asking.
       const name = localStorage.getItem('mezbaan:name') || '';
       await api('/public/requests', { method: 'POST', body: { slug, code, type, name } });
       toast(t({ waiter: 'c.reqWaiter', water: 'c.reqWater', bill: 'c.reqBill' }[type]));
-      loadTable();
+      await loadTable();
     } catch (e) {
       toast(e.message, 'error');
+    } finally {
+      done();
     }
   }
 
   async function cancelOrder(o) {
-    await api(`/public/orders/${o._id}/cancel`, { method: 'POST', body: { slug, code } });
-    toast(t('c.cancelled', { n: o.orderNo }));
-    loadTable();
+    const done = startBusy();
+    try {
+      await api(`/public/orders/${o._id}/cancel`, { method: 'POST', body: { slug, code } });
+      toast(t('c.cancelled', { n: o.orderNo }));
+      await loadTable();
+    } finally {
+      done();
+    }
   }
 
   if (error) return <ErrorScreen message={error} onRetry={loadMenu} />;

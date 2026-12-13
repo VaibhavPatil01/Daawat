@@ -118,6 +118,20 @@ img { max-width: 100%; display: block; }
 /* ---------- Spinner ---------- */
 .spinner { display: flex; gap: 6px; justify-content: center; align-items: center; padding: 40px; }
 /* a whole page loading: middle of the screen. Inside a drawer or sheet: middle of the free space. */
+/* centre spinner while a button's API call runs (see BusyOverlay); above sheets, under toasts */
+.busy { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; cursor: progress; }
+.busy.show { background: rgba(43,29,20,.18); animation: fade .2s var(--ease); }
+.busy-ring {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--paper); box-shadow: 0 10px 30px -8px rgba(43,29,20,.45);
+  display: grid; place-items: center;
+}
+.busy-ring::after {
+  content: ''; width: 30px; height: 30px; border-radius: 50%;
+  border: 3.5px solid color-mix(in srgb, var(--haldi) 25%, transparent); border-top-color: var(--haldi-deep); border-right-color: var(--haldi);
+  animation: spin .75s linear infinite;
+}
+/* still turns with reduced motion (it is the only sign that work is going on), just slower */
+@media (prefers-reduced-motion: reduce) { .busy-ring::after { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; } }
 .spinner.page { position: fixed; inset: 0; padding: 0; pointer-events: none; }
 .sheet > .spinner { flex: 1; min-height: 200px; }
 .spinner span { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); animation: bob 0.9s var(--ease) infinite; }
@@ -186,6 +200,7 @@ html:lang(hi) body, html:lang(mr) body { line-height: 1.5; }
 
 /* ---------- Animations ---------- */
 @keyframes fade { from { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes drop { from { transform: translateY(-16px) scale(0.96); opacity: 0; } }
 @keyframes bob { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-8px); opacity: 1; } }

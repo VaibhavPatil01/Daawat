@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useT } from '../lib/i18n';
+import { onBusy } from '../lib/busy';
 
 const PATHS = {
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
@@ -152,6 +153,26 @@ export function Toaster() {
           {t.message}
         </div>
       ))}
+    </div>
+  );
+}
+
+// While a button's API call runs: taps are blocked at once (no double orders), and if the call
+// takes more than a moment a spinner shows in the middle of the screen. Mounted once in main.jsx.
+export function BusyOverlay() {
+  const { t } = useT();
+  const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => onBusy((n) => setBusy(n > 0)), []);
+  useEffect(() => {
+    if (!busy) { setShown(false); return; }
+    const timer = setTimeout(() => setShown(true), 250); // quick calls finish without a flash
+    return () => clearTimeout(timer);
+  }, [busy]);
+  if (!busy) return null;
+  return (
+    <div className={`busy ${shown ? 'show' : ''}`} role="status" aria-live="polite" aria-label={shown ? t('common.loading') : undefined}>
+      {shown && <span className="busy-ring" />}
     </div>
   );
 }
